@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiny Box Workbench</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b0d;
+      --stage-radial: radial-gradient(circle at 50% 44%, #16161a 0%, #0b0b0d 72%);
+      --surface: #111114;
+      --surface-2: #18181c;
+      --surface-3: #222228;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.20);
+      --ink: #f3f2ee;
+      --muted: #8a8a90;
+      --accent: #f3f2ee;
+      --accent-ink: #0b0b0d;
+      --dot: #e05a47;
+      --mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg: #f4f3ee;
+      --stage-radial: radial-gradient(circle at 50% 44%, #fbfaf6 0%, #eae8e0 78%);
+      --surface: #faf9f5;
+      --surface-2: #efede6;
+      --surface-3: #e3e0d7;
+      --border: rgba(18, 18, 22, 0.10);
+      --border-strong: rgba(18, 18, 22, 0.24);
+      --ink: #141416;
+      --muted: #6c6c74;
+      --accent: #141416;
+      --accent-ink: #faf9f5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    *::-webkit-scrollbar-track,
+    *::-webkit-scrollbar-track:hover,
+    *::-webkit-scrollbar-track-piece,
+    *::-webkit-scrollbar-corner {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    *::-webkit-scrollbar-button {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: rgba(148, 156, 178, 0.28);
+      border-radius: 999px;
+      border: none;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 156, 178, 0.52);
+    }
+    body.light *::-webkit-scrollbar-thumb {
+      background: rgba(24, 28, 40, 0.22);
+    }
+    body.light *::-webkit-scrollbar-thumb:hover {
+      background: rgba(24, 28, 40, 0.42);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    header {
+      height: 50px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--dot);
+    }
+    .kind-badge {
+      padding: 2px 7px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .seg button {
+      border: none;
+      border-radius: 0;
+      height: 30px;
+      padding: 0 11px;
+      border-right: 1px solid var(--border);
+      background: transparent;
+    }
+    .seg button:last-child { border-right: none; }
+    .entity-title-badge {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      white-space: nowrap;
+    }
+
+    button {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    button:hover { border-color: var(--border-strong); background: var(--surface-3); }
+    button.active, button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    button.active:hover, button.primary:hover { opacity: 0.92; }
+
+    main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .stage-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--stage-radial);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #stage-3d-host {
+      position: absolute;
+      inset: 0;
+      display: none;
+      z-index: 1;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    #stage-canvas {
+      position: relative;
+      z-index: 2;
+      display: block;
+      transform-origin: center center;
+      touch-action: none;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+
+
+    .hud-top, .hud-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      padding: 0 20px;
+      transition: right 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.10em;
+      color: var(--muted);
+      pointer-events: none;
+      z-index: 6;
+    }
+    .hud-top { top: 14px; height: 24px; }
+    .hud-bottom { bottom: 12px; height: 30px; }
+
+    .hud-left, .hud-right, .cam-hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hud-strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .hud-pill {
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(11, 11, 13, 0.56);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    body.light .hud-pill {
+      background: rgba(250, 249, 245, 0.78);
+    }
+    #hud-subtitle {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 5px 11px;
+      border-radius: 5px;
+      background: rgba(18, 19, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #9ba3b4;
+    }
+    body.light #hud-subtitle {
+      background: rgba(250, 249, 245, 0.72);
+    }
+    .cam-hud {
+      pointer-events: auto;
+      padding: 3px 6px 3px 10px;
+      border-radius: 5px;
+      background: rgba(11, 11, 13, 0.56);
+      border: 1px solid var(--border);
+    }
+    body.light .cam-hud {
+      background: rgba(250, 249, 245, 0.80);
+    }
+    .cam-hud button {
+      height: 22px;
+      padding: 0 8px;
+      font-size: 9px;
+    }
+    #hud-status {
+      color: var(--ink);
+      font-weight: 600;
+      min-width: 52px;
+      text-align: right;
+    }
+
+    .hud-pill {
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 9px;
+      border-radius: 4px;
+      background: rgba(11, 11, 13, 0.56);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .rec-toast {
+      display: none;
+      align-items: center;
+      height: 24px;
+      gap: 8px;
+      padding: 0 10px;
+      border-radius: 4px;
+      background: rgba(11, 11, 13, 0.78);
+      border: 1px solid var(--border-strong);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    body.light .rec-toast { background: rgba(250, 249, 245, 0.88); }
+    .rec-toast.open { display: inline-flex; }
+    .rec-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #e05248;
+      animation: pulse 0.9s infinite ease-in-out;
+    }
+    .rec-bar-wrap {
+      width: 76px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+    .rec-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--ink);
+      transition: width 0.08s linear;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .subview {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      overflow: auto;
+      padding: 28px;
+      background: var(--stage-radial);
+    }
+    .subview.open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scale-grid, .audit-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+      justify-content: center;
+      max-width: 100%;
+      margin: auto;
+    }
+    .scale-card, .audit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .scale-card .meta, .audit-card .cap {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .dock {
+      height: 54px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      transition: padding-right 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      gap: 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 15;
+    }
+    .state-row, .play-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .inspector {
+      position: relative;
+      flex: 0 0 0px;
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      background: var(--surface);
+      border-left: 0 solid var(--border);
+      opacity: 0;
+      pointer-events: none;
+      transition: flex-basis 0.22s cubic-bezier(0.22, 1, 0.36, 1), width 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      z-index: 24;
+    }
+    .inspector.open {
+      flex: 0 0 304px;
+      width: 304px;
+      border-left-width: 1px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .insp-scroll {
+      width: 304px;
+      height: 100%;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .insp-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .insp-sec:last-child { border-bottom: none; padding-bottom: 4px; }
+    .insp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface-2);
+      padding: 2px;
+      cursor: pointer;
+    }
+    .toggle-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .export-grid .full { grid-column: 1 / -1; }
+    .export-note {
+      font-family: var(--mono);
+      font-size: 9px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .csel { position: relative; min-width: 168px; }
+    .csel-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+    .csel-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .csel-chev {
+      display: inline-flex;
+      opacity: 0.7;
+      transition: transform 0.14s ease;
+    }
+    .csel.open .csel-chev { transform: rotate(180deg); }
+    .csel-menu {
+      position: fixed;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      padding: 4px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      overflow-y: auto;
+    }
+    .csel-menu.open { display: flex; }
+    .csel-opt {
+      width: 100%;
+      height: 30px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-weight: 500;
+    }
+    .csel-opt:hover { background: var(--surface-2); }
+    .csel-opt.selected { background: var(--surface-3); font-weight: 700; }
+    .csel-check { opacity: 0; font-size: 11px; }
+    .csel-opt.selected .csel-check { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(0, 0, 0, 0.68);
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(860px, 94vw);
+      max-height: 88vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .modal-card.code-modal {
+      width: 840px;
+      height: 620px;
+      max-width: 94vw;
+      max-height: 88vh;
+    }
+    .modal-card.compact-modal {
+      width: min(560px, 92vw);
+      height: auto;
+      max-height: 78vh;
+    }
+    .modal-card.compact-modal .modal-body {
+      flex: 0 1 auto;
+    }
+    .modal-card.compact-modal .code-pre {
+      flex: 0 1 auto;
+      height: auto;
+      min-height: 0;
+      max-height: 52vh;
+      contain: layout style;
+    }
+
+    .modal-head {
+      height: 48px;
+      flex-shrink: 0;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+    .modal-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-seg {
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .modal-seg[hidden] { display: none; }
+    .modal-seg button {
+      height: 28px;
+      padding: 0 11px;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+    .modal-seg button:last-child { border-right: none; }
+    .modal-seg button:hover { color: var(--ink); background: var(--surface-3); }
+    .modal-seg button.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .modal-seg button:disabled { opacity: 0.55; cursor: wait; }
+    .modal-media-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .modal-media-stage.checker-dark {
+      background-color: #0e1015;
+      background-image: linear-gradient(45deg, #171a22 25%, transparent 25%), linear-gradient(-45deg, #171a22 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #171a22 75%), linear-gradient(-45deg, transparent 75%, #171a22 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .modal-media-stage.checker-light {
+      background-color: #f3f4f7;
+      background-image: linear-gradient(45deg, #e2e5ec 25%, transparent 25%), linear-gradient(-45deg, #e2e5ec 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e5ec 75%), linear-gradient(-45deg, transparent 75%, #e2e5ec 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .modal-media-stage.square-stage {
+      aspect-ratio: 16 / 15;
+      max-height: 380px;
+    }
+    .modal-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+    }
+    .modal-media-stage.square-stage .modal-preview-img {
+      object-fit: contain;
+    }
+    .modal-preview-img.ready { opacity: 1; }
+    .modal-preview-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: var(--bg);
+      display: block;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+    .modal-preview-video.ready { opacity: 1; }
+    .modal-progress-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      transition: opacity 0.14s ease;
+      z-index: 2;
+    }
+    .modal-progress-overlay.done {
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .modal-progress-bar {
+      width: 180px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .modal-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    .modal-body {
+      flex: 1;
+      min-height: 0;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: auto;
+    }
+
+    .modal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .preview-stage {
+      flex: 1;
+      min-height: 300px;
+      max-height: 56vh;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: var(--bg);
+      overflow: auto;
+    }
+    .preview-stage.checker {
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.06) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.06) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      background-color: #141417;
+    }
+    body.light .preview-stage.checker {
+      background-image:
+        linear-gradient(45deg, rgba(0,0,0,0.06) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(0,0,0,0.06) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.06) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.06) 75%);
+      background-color: #ebe9e1;
+    }
+    .preview-stage img {
+      max-width: 100%;
+      max-height: 50vh;
+      display: block;
+      border-radius: 4px;
+    }
+    .preview-stage video {
+      width: 100%;
+      max-height: 52vh;
+      min-height: 280px;
+      object-fit: contain;
+      display: block;
+      border-radius: 4px;
+      background: #08080a;
+    }
+
+    .code-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .code-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .code-pre {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--ink);
+      white-space: pre;
+    }
+    .tok-kw { color: #d88ce0; }
+    .tok-str { color: #90d19e; }
+    .tok-num { color: #e8b36b; }
+    .tok-fn { color: #7ec2f4; }
+    .tok-tag { color: #e8847c; }
+    .tok-prop { color: #e8c77b; }
+    body.light .tok-kw { color: #8c2d99; }
+    body.light .tok-str { color: #246b34; }
+    body.light .tok-num { color: #9c5b0c; }
+    body.light .tok-fn { color: #195e99; }
+    body.light .tok-tag { color: #a8332b; }
+    body.light .tok-prop { color: #7c580f; }
+
+    .modal-foot {
+      flex-shrink: 0;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .modal-foot-note {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>TINY BOX</span>
+        <span class="kind-badge" id="kind-badge">3D DIORAMA</span>
+      </div>
+      <div class="top-controls">
+        <div id="entity-select-slot"></div>
+        <div id="view-select-slot"></div>
+        <button type="button" id="btn-theme">LIGHT</button>
+        <button type="button" id="btn-inspector">INSPECTOR</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="stage-column">
+        <div class="stage-wrap" id="view-stage">
+          <div class="hud-top">
+            <div class="hud-left">
+              <span class="hud-pill hud-strong" id="hud-state">RAINY</span>
+              <span class="hud-pill" id="hud-pipeline">CRAFT PBR + INK</span>
+            </div>
+            <div class="rec-toast" id="rec-toast">
+              <span class="rec-dot"></span>
+              <span id="rec-label">RECORDING 0%</span>
+              <div class="rec-bar-wrap"><div class="rec-bar" id="rec-bar"></div></div>
+            </div>
+            <div class="hud-right">
+              <span class="hud-pill" id="hud-fps">60 FPS</span>
+              <span class="hud-pill" id="hud-preset">Z-BUFFER 60FPS</span>
+            </div>
+          </div>
+
+          <div id="stage-3d-host"></div>
+          <canvas id="stage-canvas"></canvas>
+
+          <div class="hud-bottom">
+            <span id="hud-subtitle">3D TOON DIORAMA</span>
+            <div class="cam-hud">
+              <span id="hud-orbit">ORBIT +0°</span>
+              <span id="hud-zoom">100%</span>
+              <button type="button" id="btn-cam-reset" title="Reset camera zoom and view">RESET CAM</button>
+              <span id="hud-status" style="display:none"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="subview" id="view-scale">
+          <div class="scale-grid" id="scale-grid"></div>
+        </div>
+
+        <div class="subview" id="view-audit">
+          <div class="audit-grid" id="audit-grid"></div>
+        </div>
+
+        <div class="dock">
+          <div class="state-row" id="state-row"></div>
+          <div class="play-row">
+            <button type="button" id="btn-loop" title="Loop one-shot animations">LOOP: OFF</button>
+            <button type="button" id="btn-step" title="Step forward 1 frame">+1F</button>
+            <button type="button" id="btn-pause" title="Pause or resume playback">PAUSE</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector" id="inspector">
+        <div class="insp-scroll">
+          <div class="insp-sec" id="sec-3d-controls" style="display:none;">
+            <div class="insp-head"><span>RENDER &amp; CAMERA</span></div>
+            <div class="field">
+              <div class="field-row"><span>Render Pipeline</span></div>
+              <div id="sel-3d-pipeline-slot"></div>
+            </div>
+            <div class="field">
+              <div class="field-row"><span>Camera Lens</span></div>
+              <div id="sel-3d-lens-slot"></div>
+            </div>
+            <div class="toggle-pair">
+              <button type="button" id="btn-3d-grid">GRID: OFF</button>
+              <button type="button" id="btn-3d-edges" class="active">EDGES: ON</button>
+            </div>
+            <div class="toggle-pair">
+              <button type="button" id="btn-3d-orbit">ORBIT: OFF</button>
+              <button type="button" id="btn-3d-reduced">REDUCED</button>
+            </div>
+          </div>
+
+          <div class="insp-sec" id="sec-2d-controls">
+            <div class="insp-head"><span>RENDER &amp; MOTION</span></div>
+            <div class="field">
+              <div class="field-row"><span>Render Pipeline</span></div>
+              <div id="sel-pipeline-slot"></div>
+            </div>
+            <div class="field">
+              <div class="field-row"><span>Dynamics Field (60Hz)</span></div>
+              <div id="sel-preset-slot"></div>
+            </div>
+            <div class="field">
+              <div class="field-row"><span>Playback Cadence</span></div>
+              <div id="sel-cadence-slot"></div>
+            </div>
+            <div class="toggle-pair">
+              <button type="button" id="btn-grid">GRID: OFF</button>
+              <button type="button" id="btn-boxes">BOXES: OFF</button>
+            </div>
+            <div class="toggle-pair">
+              <button type="button" id="btn-flip">FACING: R</button>
+              <button type="button" id="btn-reduced">REDUCED</button>
+            </div>
+          </div>
+
+          <div class="insp-sec">
+            <div class="insp-head">
+              <span id="dna-sec-title">SCENE PARAMETERS</span>
+              <button type="button" id="btn-dna-reset" style="height:22px;padding:0 8px;font-size:9px;">RESET</button>
+            </div>
+            <div id="dna-fields" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+
+          <div class="insp-sec">
+            <div class="insp-head"><span>EXPORT &amp; DELIVERY</span></div>
+            <div class="export-grid">
+              <button type="button" id="exp-code" class="full primary">CODE &amp; SHAREABLE HTML</button>
+              <button type="button" id="exp-sheet">SPRITE &amp; FRAMES</button>
+              <button type="button" id="exp-gif">SEAMLESS GIF</button>
+              <button type="button" id="exp-video">60FPS VIDEO</button>
+              <button type="button" id="exp-dna">DNA JSON</button>
+            </div>
+            
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="export-modal">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-head">
+        <span id="modal-title">EXPORT</span>
+        <div class="modal-head-right">
+          <div id="modal-seg" hidden></div>
+          <button type="button" id="modal-close">CLOSE</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot">
+        <span class="modal-foot-note" id="modal-foot-note"></span>
+        <div class="modal-actions" id="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENGINE_AND_CHARACTERS_PLACEHOLDER -->
+
+  <script>
+    (function() {
+      const E = window.RIG2D;
+      const D3 = window.STAGE3D;
+      const DEFS = (window.ENTITY_DEFINITIONS || []).map((d) => (E && E.normalizeEntityDefinition ? E.normalizeEntityDefinition(d) : d));
+      if (!E || !DEFS.length) return;
+
+      const END_SCRIPT = '</scr' + 'ipt>';
+      const stageWrap = document.getElementById('view-stage');
+      const stage3dHost = document.getElementById('stage-3d-host');
+      const stageCanvas = document.getElementById('stage-canvas');
+      const stageCtx = stageCanvas.getContext('2d');
+      const scaleView = document.getElementById('view-scale');
+      const scaleGrid = document.getElementById('scale-grid');
+      const auditView = document.getElementById('view-audit');
+      const auditGrid = document.getElementById('audit-grid');
+      const kindBadge = document.getElementById('kind-badge');
+      const hudState = document.getElementById('hud-state');
+      const hudPipeline = document.getElementById('hud-pipeline');
+      const hudFps = document.getElementById('hud-fps');
+      const hudPreset = document.getElementById('hud-preset');
+      const hudSubtitle = document.getElementById('hud-subtitle');
+      const hudOrbit = document.getElementById('hud-orbit');
+      const hudZoom = document.getElementById('hud-zoom');
+      const hudStatus = document.getElementById('hud-status');
+      const recToast = document.getElementById('rec-toast');
+      const recLabel = document.getElementById('rec-label');
+      const recBar = document.getElementById('rec-bar');
+      const stateRow = document.getElementById('state-row');
+      const inspector = document.getElementById('inspector');
+      const sec2dControls = document.getElementById('sec-2d-controls');
+      const sec3dControls = document.getElementById('sec-3d-controls');
+      const dnaSecTitle = document.getElementById('dna-sec-title');
+      const dnaFields = document.getElementById('dna-fields');
+      const exportNote = null;
+      const modalBackdrop = document.getElementById('export-modal');
+      const modalCard = document.getElementById('modal-card');
+      const modalTitle = document.getElementById('modal-title');
+      const modalSeg = document.getElementById('modal-seg');
+      const mainEl = document.querySelector('main');
+      const modalBody = document.getElementById('modal-body');
+      const modalFootNote = document.getElementById('modal-foot-note');
+      const modalActions = document.getElementById('modal-actions');
+
+      let activeIdx = 0;
+      let actor = null;
+      let host3d = null;
+      let is3DMode = false;
+      let isDark = true;
+      let activeView = 'stage';
+      let paused = false;
+      let loopOneShot = false;
+      let showGrid = false;
+      let showBoxes = false;
+      let reducedMotion = false;
+      let isRecording = false;
+      let camZoom = 1.0;
+      let camPanX = 0;
+      let camPanY = 0;
+      let dragMode = null;
+      let dragStart = null;
+      let didDrag = false;
+      let lastTs = performance.now();
+      let fpsSamples = [];
+      let lastObjectUrls = [];
+
+      const scaleItems = [
+        { label: 'TINY · 64px', size: 64 },
+        { label: 'COMPACT · 96px', size: 96 },
+        { label: 'STANDARD · 148px', size: 148 },
+        { label: 'HERO · 220px', size: 220 },
+      ];
+      let scaleCanvases = [];
+
+      function setStatus(msg) {
+        hudStatus.textContent = msg;
+      }
+
+      const openDropdowns = new Set();
+      function closeAllDropdowns(except) {
+        openDropdowns.forEach((fn) => { if (fn !== except) fn(); });
+      }
+      window.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest('.csel') && !e.target.closest('.csel-menu')) closeAllDropdowns();
+      });
+      window.addEventListener('resize', () => {
+        closeAllDropdowns();
+        if (host3d) host3d.resize();
+      });
+
+      function createBoxSelect(container, options, initialVal, onChange) {
+        container.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'csel';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'csel-trigger';
+        const lbl = document.createElement('span');
+        lbl.className = 'csel-label';
+        const chev = document.createElement('span');
+        chev.className = 'csel-chev';
+        chev.innerHTML = '<svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        btn.append(lbl, chev);
+
+        const menu = document.createElement('div');
+        menu.className = 'csel-menu';
+        document.body.appendChild(menu);
+
+        let curVal = initialVal;
+        const curOpts = options;
+        let isOpen = false;
+
+        const close = () => {
+          if (!isOpen) return;
+          isOpen = false;
+          wrap.classList.remove('open');
+          menu.classList.remove('open');
+        };
+        openDropdowns.add(close);
+
+        const renderMenu = () => {
+          menu.innerHTML = '';
+          const match = curOpts.find((o) => String(o.value) === String(curVal)) || curOpts[0];
+          if (match) {
+            curVal = match.value;
+            lbl.textContent = match.label;
+          }
+          curOpts.forEach((opt) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'csel-opt' + (String(opt.value) === String(curVal) ? ' selected' : '');
+            const t = document.createElement('span');
+            t.textContent = opt.label;
+            const ck = document.createElement('span');
+            ck.className = 'csel-check';
+            ck.textContent = '✓';
+            item.append(t, ck);
+            item.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              curVal = opt.value;
+              lbl.textContent = opt.label;
+              close();
+              if (onChange) onChange(curVal);
+              renderMenu();
+            });
+            menu.appendChild(item);
+          });
+        };
+
+        const open = () => {
+          closeAllDropdowns(close);
+          isOpen = true;
+          wrap.classList.add('open');
+          const r = btn.getBoundingClientRect();
+          const estH = Math.min(280, curOpts.length * 32 + 12);
+          const spaceBelow = window.innerHeight - r.bottom - 12;
+          const placeAbove = spaceBelow < estH && r.top > spaceBelow;
+          const mw = Math.max(r.width, 170);
+          menu.style.minWidth = mw + 'px';
+          menu.style.left = Math.max(8, Math.min(window.innerWidth - mw - 8, r.left)) + 'px';
+          if (placeAbove) {
+            menu.style.top = 'auto';
+            menu.style.bottom = (window.innerHeight - r.top + 6) + 'px';
+            menu.style.maxHeight = Math.max(120, r.top - 16) + 'px';
+          } else {
+            menu.style.bottom = 'auto';
+            menu.style.top = (r.bottom + 6) + 'px';
+            menu.style.maxHeight = Math.max(120, spaceBelow) + 'px';
+          }
+          menu.classList.add('open');
+        };
+
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (isOpen) close();
+          else open();
+        });
+
+        wrap.appendChild(btn);
+        container.appendChild(wrap);
+        renderMenu();
+
+        return {
+          setValue(v) { curVal = v; renderMenu(); },
+          getValue() { return curVal; },
+        };
+      }
+
+      const entitySlot = document.getElementById('entity-select-slot');
+      const selChar = DEFS.length > 1
+        ? createBoxSelect(
+            entitySlot,
+            DEFS.map((d, i) => ({ value: String(i), label: d.displayName })),
+            '0',
+            (val) => selectCharacter(Number(val))
+          )
+        : (() => {
+            const badge = document.createElement('span');
+            badge.className = 'entity-title-badge';
+            badge.textContent = (DEFS[0] && DEFS[0].displayName) || 'ENTITY';
+            entitySlot.appendChild(badge);
+            return { setValue() {} };
+          })();
+
+      const sel3dPipeline = createBoxSelect(
+        document.getElementById('sel-3d-pipeline-slot'),
+        (D3.RENDER_3D_PIPELINES || []).map((v) => ({ value: v.id, label: v.label })),
+        'craft-pbr',
+        (val) => {
+          if (host3d) {
+            host3d.setRenderMode(val);
+            syncHud();
+          }
+        }
+      );
+
+      const sel3dLens = createBoxSelect(
+        document.getElementById('sel-3d-lens-slot'),
+        (D3.LENS_3D_PRESETS || []).map((v) => ({ value: v.id, label: v.label })),
+        'diorama-30',
+        (val) => {
+          if (host3d) {
+            host3d.setLensPreset(val);
+            syncHud();
+          }
+        }
+      );
+
+      const selStyle = createBoxSelect(
+        document.getElementById('sel-pipeline-slot'),
+        Object.entries(E.RENDER_PIPELINES).map(([k, v]) => ({ value: k, label: v.label })),
+        'cel-comic',
+        (val) => {
+          if (actor) {
+            actor.setStyle(val);
+            syncHud();
+            if (activeView === 'audit') renderAuditGrid();
+          }
+        }
+      );
+
+      const selPreset = createBoxSelect(
+        document.getElementById('sel-preset-slot'),
+        Object.entries(E.MOTION_PRESETS).map(([k, v]) => ({ value: k, label: v.label })),
+        'balanced-60',
+        (val) => {
+          if (actor) {
+            actor.setMotionPreset(val);
+            syncHud();
+          }
+        }
+      );
+
+      const selCadence = createBoxSelect(
+        document.getElementById('sel-cadence-slot'),
+        Object.entries(E.CADENCE_MODES).map(([k, v]) => ({ value: k, label: v.label })),
+        'smooth',
+        (val) => {
+          if (actor) {
+            actor.setCadence(val);
+            syncHud();
+          }
+        }
+      );
+
+      function applyCameraTransform() {
+        if (is3DMode && host3d) {
+          const deg = Math.round(((host3d.orbit.theta * 180) / Math.PI) % 360);
+          const zoomPct = Math.round(((host3d.def.defaultRadius || 23.0) / Math.max(1, host3d.orbit.radius)) * 100);
+          hudOrbit.style.display = '';
+          hudOrbit.textContent = `ORBIT ${deg >= 0 ? '+' : ''}${deg}°`;
+          hudZoom.textContent = `${zoomPct}%`;
+          return;
+        }
+        hudOrbit.style.display = 'none';
+        stageCanvas.style.transform = `translate3d(${camPanX.toFixed(1)}px, ${camPanY.toFixed(1)}px, 0) scale(${camZoom.toFixed(3)})`;
+        hudZoom.textContent = `${Math.round(camZoom * 100)}%`;
+      }
+
+      function resetCamera() {
+        if (is3DMode && host3d) {
+          host3d.orbit.reset();
+          applyCameraTransform();
+          setStatus('RESET');
+          return;
+        }
+        camZoom = 1.0;
+        camPanX = 0;
+        camPanY = 0;
+        applyCameraTransform();
+        setStatus('RESET');
+      }
+
+      function syncFacingBtn() {
+        const b = document.getElementById('btn-flip');
+        if (!actor) return;
+        b.textContent = actor.facing > 0 ? 'FACING: R' : 'FACING: L';
+        b.classList.toggle('active', actor.facing < 0);
+      }
+
+      function syncHud() {
+        if (is3DMode && host3d) {
+          hudState.textContent = host3d.state.toUpperCase();
+          hudPipeline.textContent = (((D3.RENDER_3D_PIPELINES || []).find((p) => p.id === host3d.renderMode)?.label) || 'CRAFT PBR + INK').toUpperCase();
+          hudPreset.textContent = 'Z-BUFFER 60FPS';
+          kindBadge.textContent = '3D DIORAMA';
+          hudSubtitle.textContent = host3d.def.subtitle;
+          if (exportNote) exportNote.textContent = 'LEFT-DRAG ORBIT · WHEEL ZOOM · RIGHT/SHIFT-DRAG PAN';
+          applyCameraTransform();
+          return;
+        }
+        if (!actor) return;
+        hudState.textContent = (actor.state || "idle").toUpperCase();
+        hudPipeline.textContent = (actor.style || "cel-comic").toUpperCase();
+        hudPreset.textContent = (actor.motionPreset || "balanced-60").toUpperCase();
+        kindBadge.textContent = (actor.def.kind || 'character').toUpperCase();
+        hudSubtitle.textContent = actor.def.subtitle || '';
+        if (exportNote) exportNote.textContent = actor.def.onPointer
+          ? 'TAP EARS/PAWS/TAIL/HEAD · HOLD-DRAG PET · DOUBLE-TAP STRETCH'
+          : 'CLICK TO INTERACT · WHEEL ZOOM · RIGHT/SHIFT-DRAG PAN';
+        syncFacingBtn();
+        applyCameraTransform();
+      }
+
+      function syncStateButtons() {
+        const curState = is3DMode && host3d ? host3d.state : (actor ? actor.state : '');
+        stateRow.querySelectorAll('button').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.state === curState);
+        });
+      }
+
+      function rebuildStateButtons() {
+        stateRow.innerHTML = '';
+        const def = DEFS[activeIdx];
+        Object.entries(def.states || {}).forEach(([key, meta]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.state = key;
+          btn.textContent = meta.label || key.toUpperCase();
+          btn.onclick = () => {
+            if (is3DMode && host3d) {
+              host3d.setState(key);
+            } else if (actor) {
+              if (meta.oneShot && !loopOneShot) actor.trigger(key);
+              else actor.setState(key, { loop: loopOneShot });
+            }
+            syncStateButtons();
+            syncHud();
+          };
+          stateRow.appendChild(btn);
+        });
+        syncStateButtons();
+      }
+
+      function rebuildDnaControls() {
+        dnaFields.innerHTML = '';
+        const def = DEFS[activeIdx];
+        const schema = def.dnaSchema || [];
+        const curDna = is3DMode && host3d ? host3d.dna : (actor ? actor.dna : {});
+        schema.forEach((field) => {
+          const row = document.createElement('div');
+          row.className = 'field';
+          const fRow = document.createElement('div');
+          fRow.className = 'field-row';
+          const lbl = document.createElement('span');
+          lbl.textContent = field.label;
+          const valSpan = document.createElement('span');
+          fRow.append(lbl, valSpan);
+          row.appendChild(fRow);
+
+          const curVal = curDna[field.key];
+          if (field.type === 'range') {
+            valSpan.textContent = Number(curVal).toFixed(2);
+            const inp = document.createElement('input');
+            inp.type = 'range';
+            inp.min = field.min;
+            inp.max = field.max;
+            inp.step = field.step || 0.05;
+            inp.value = curVal;
+            inp.oninput = () => {
+              const v = parseFloat(inp.value);
+              valSpan.textContent = v.toFixed(2);
+              if (is3DMode && host3d) host3d.setDna({ [field.key]: v });
+              else if (actor) actor.setDna({ [field.key]: v });
+            };
+            row.appendChild(inp);
+          } else if (field.type === 'color') {
+            valSpan.textContent = String(curVal || '').toUpperCase();
+            const inp = document.createElement('input');
+            inp.type = 'color';
+            inp.value = curVal;
+            inp.oninput = () => {
+              valSpan.textContent = inp.value.toUpperCase();
+              if (is3DMode && host3d) host3d.setDna({ [field.key]: inp.value });
+              else if (actor) actor.setDna({ [field.key]: inp.value });
+            };
+            row.appendChild(inp);
+          } else if (field.type === 'select') {
+            valSpan.textContent = String(curVal || '').toUpperCase();
+            const slot = document.createElement('div');
+            createBoxSelect(
+              slot,
+              (field.options || []).map((opt) => ({ value: opt, label: String(opt).toUpperCase() })),
+              curVal,
+              (val) => {
+                valSpan.textContent = String(val).toUpperCase();
+                if (is3DMode && host3d) host3d.setDna({ [field.key]: val });
+                else if (actor) actor.setDna({ [field.key]: val });
+              }
+            );
+            row.appendChild(slot);
+          }
+          dnaFields.appendChild(row);
+        });
+      }
+
+      function rebuildScaleStrip() {
+        scaleGrid.innerHTML = '';
+        scaleCanvases = [];
+        if (is3DMode || !actor) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        scaleItems.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'scale-card';
+          const c = document.createElement('canvas');
+          const ratio = actor.logicalH / actor.logicalW;
+          const cw = item.size;
+          const ch = Math.round(item.size * ratio);
+          c.style.width = cw + 'px';
+          c.style.height = ch + 'px';
+          c.width = Math.round(cw * dpr);
+          c.height = Math.round(ch * dpr);
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          meta.textContent = item.label;
+          card.append(c, meta);
+          scaleGrid.appendChild(card);
+          scaleCanvases.push({ canvas: c, ctx: c.getContext('2d'), scale: (cw * dpr) / actor.logicalW });
+        });
+      }
+
+      function renderAuditGrid() {
+        auditGrid.innerHTML = '';
+        if (is3DMode || !actor) return;
+        const def = actor.def;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const clone = new E.CharacterActor(def, {
+          style: actor.style,
+          motionPreset: actor.motionPreset,
+          cadence: actor.cadence,
+          isDark,
+          dna: { ...actor.dna },
+        });
+        Object.entries(def.states).forEach(([key, meta]) => {
+          const card = document.createElement('div');
+          card.className = 'audit-card';
+          const c = document.createElement('canvas');
+          const cw = 180;
+          const ch = Math.round((def.logicalHeight / def.logicalWidth) * cw);
+          c.style.width = cw + 'px';
+          c.style.height = ch + 'px';
+          c.width = Math.round(cw * dpr);
+          c.height = Math.round(ch * dpr);
+          const duration = meta.duration || meta.cycleDuration || 1.2;
+          const peakT = duration * (meta.peakRatio ?? 0.5);
+          clone.setState(key, { loop: true });
+          const steps = Math.max(12, Math.round(peakT / 0.016));
+          for (let i = 0; i < steps; i++) clone.update(peakT / steps);
+          clone.render(c.getContext('2d'), { scale: c.width / def.logicalWidth });
+          const cap = document.createElement('div');
+          cap.className = 'cap';
+          cap.innerHTML = `<span>${meta.label || key.toUpperCase()}</span><span>t=${peakT.toFixed(2)}s</span>`;
+          card.append(c, cap);
+          auditGrid.appendChild(card);
+        });
+      }
+
+      const viewSelectSlot = document.getElementById('view-select-slot');
+      const selViewMode = createBoxSelect(
+        viewSelectSlot,
+        [
+          { value: 'stage', label: 'VIEW · STAGE' },
+          { value: 'scale', label: 'VIEW · SCALE' },
+          { value: 'audit', label: 'VIEW · AUDIT' },
+        ],
+        'stage',
+        (val) => setView(val)
+      );
+
+      function setView(v) {
+        if (is3DMode && v !== 'stage') v = 'stage';
+        activeView = v;
+        selViewMode.setValue(v);
+        stageWrap.style.display = v === 'stage' ? 'flex' : 'none';
+        scaleView.classList.toggle('open', v === 'scale');
+        auditView.classList.toggle('open', v === 'audit');
+        if (v === 'scale') rebuildScaleStrip();
+        if (v === 'audit') renderAuditGrid();
+        if (v === 'stage' && host3d) host3d.resize();
+      }
+
+      function selectCharacter(idx) {
+        activeIdx = idx;
+        selChar.setValue(String(idx));
+        const def = DEFS[idx];
+
+        if (host3d) {
+          host3d.dispose();
+          host3d = null;
+        }
+
+        is3DMode = def.renderer === 'three-3d';
+        viewSelectSlot.style.display = is3DMode ? 'none' : 'inline-flex';
+        sec2dControls.style.display = is3DMode ? 'none' : 'flex';
+        sec3dControls.style.display = is3DMode ? 'flex' : 'none';
+        dnaSecTitle.textContent = is3DMode ? 'SCENE PARAMETERS' : 'CHARACTER PARAMETERS';
+        document.getElementById('btn-loop').style.display = is3DMode ? 'none' : '';
+        document.getElementById('exp-sheet').style.display = is3DMode ? 'none' : '';
+
+        if (is3DMode) {
+          actor = null;
+          stageCanvas.style.display = 'none';
+          stage3dHost.style.display = 'block';
+          setView('stage');
+          try {
+            host3d = new D3.Diorama3DHost(window.THREE, stage3dHost, def);
+            host3d.paused = paused;
+            sel3dPipeline.setValue(host3d.renderMode || 'craft-pbr');
+            sel3dLens.setValue(host3d.lensId || 'diorama-30');
+            setStatus('3D READY');
+          } catch (err) {
+            host3d = null;
+            const fb2dIdx = DEFS.findIndex((d) => d.renderer !== 'three-3d');
+            const fbBtnHtml = fb2dIdx >= 0
+              ? `<button type="button" id="btn-fallback-2d" class="primary" style="margin-top:14px;">SWITCH TO ${DEFS[fb2dIdx].displayName} (2D)</button>`
+              : '';
+            stage3dHost.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;width:100%;height:100%;padding:24px;"><div style="max-width:440px;padding:22px 26px;border-radius:10px;background:var(--surface);border:1px solid var(--border-strong);text-align:center;font:12px/1.65 var(--mono);color:var(--muted);"><div style="color:var(--ink);font-weight:700;letter-spacing:0.10em;margin-bottom:8px;">HARDWARE WEBGL UNAVAILABLE</div><div>Your current browser process has WebGL disabled (GL_VENDOR = Disabled). Restart your browser with hardware acceleration enabled for full 3D rendering.</div>${fbBtnHtml}</div></div>`;
+            const fbBtn = document.getElementById('btn-fallback-2d');
+            if (fbBtn && fb2dIdx >= 0) fbBtn.onclick = () => selectCharacter(fb2dIdx);
+            setStatus('WEBGL PAUSED');
+          }
+          rebuildStateButtons();
+          rebuildDnaControls();
+          syncHud();
+          return;
+        }
+
+        stage3dHost.style.display = 'none';
+        stageCanvas.style.display = 'block';
+        actor = new E.CharacterActor(def, {
+          isDark,
+          style: def.defaultStyle || 'cel-comic',
+          motionPreset: def.defaultMotionPreset || 'balanced-60',
+          reducedMotion,
+        });
+        actor.loopOneShot = loopOneShot;
+        selStyle.setValue(actor.style);
+        selPreset.setValue(actor.motionPreset);
+        selCadence.setValue(actor.cadence);
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const cssW = Math.min(Math.round(def.logicalWidth * 1.48), 640);
+        const cssH = Math.round(cssW * (def.logicalHeight / def.logicalWidth));
+        stageCanvas.style.width = cssW + 'px';
+        stageCanvas.style.height = cssH + 'px';
+        stageCanvas.width = Math.round(cssW * dpr);
+        stageCanvas.height = Math.round(cssH * dpr);
+
+        camZoom = 1.0;
+        camPanX = 0;
+        camPanY = 0;
+        rebuildStateButtons();
+        rebuildDnaControls();
+        if (activeView === 'scale') rebuildScaleStrip();
+        if (activeView === 'audit') renderAuditGrid();
+        syncHud();
+        setStatus('READY');
+      }
+
+      function canvasPoint(e) {
+        const r = stageCanvas.getBoundingClientRect();
+        let lx = ((e.clientX - r.left) / Math.max(1, r.width)) * actor.logicalW;
+        const ly = ((e.clientY - r.top) / Math.max(1, r.height)) * actor.logicalH;
+        if (actor.facing < 0) lx = actor.logicalW - lx;
+        return { lx, ly };
+      }
+
+      stageCanvas.addEventListener('pointerdown', (e) => {
+        if (is3DMode || !actor || activeView !== 'stage') return;
+        if (e.button === 2 || (e.button === 0 && e.shiftKey)) return;
+        if (e.button === 0 && actor.def.onPointer) {
+          e.stopPropagation();
+          try { stageCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+          const pt = canvasPoint(e);
+          actor.def.onPointer(actor, 'down', pt.lx, pt.ly);
+          stageCanvas.style.cursor = 'grabbing';
+          syncStateButtons();
+          syncHud();
+        }
+      });
+
+      stageCanvas.addEventListener('pointermove', (e) => {
+        if (is3DMode || !actor || activeView !== 'stage') return;
+        const pt = canvasPoint(e);
+        actor.setPointer((pt.lx / actor.logicalW) * 2 - 1, (pt.ly / actor.logicalH) * 2 - 1, true);
+        if (actor.def.onPointer) {
+          actor.def.onPointer(actor, 'move', pt.lx, pt.ly);
+          const core = actor.rig && actor.rig.core;
+          if (core) {
+            stageCanvas.style.cursor = core._isHolding ? 'grabbing' : (core._hoverZone ? 'pointer' : 'default');
+            setStatus(core._hoverZone ? core._hoverZone.toUpperCase() : 'READY');
+          }
+          syncStateButtons();
+          syncHud();
+        }
+      });
+
+      stageCanvas.addEventListener('pointerup', (e) => {
+        if (is3DMode || !actor || activeView !== 'stage') return;
+        if (actor.def.onPointer) {
+          const pt = canvasPoint(e);
+          actor.def.onPointer(actor, 'up', pt.lx, pt.ly);
+          try { stageCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          stageCanvas.style.cursor = 'pointer';
+          syncStateButtons();
+          syncHud();
+        }
+      });
+
+      stageCanvas.addEventListener('pointerleave', () => {
+        if (is3DMode || !actor) return;
+        if (actor.def.onPointer && actor.rig && actor.rig.core && !actor.rig.core._isHolding) {
+          actor.rig.core._isHovering = false;
+          actor.rig.core._hoverZone = null;
+          setStatus('READY');
+        }
+      });
+
+      stageWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+      stageWrap.addEventListener('pointerdown', (e) => {
+        if (is3DMode || activeView !== 'stage' || !actor) return;
+        if (e.button === 2 || (e.button === 0 && e.shiftKey)) {
+          dragMode = 'pan';
+          didDrag = false;
+          dragStart = { x: e.clientX, y: e.clientY, px: camPanX, py: camPanY };
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (is3DMode || dragMode !== 'pan' || !dragStart) return;
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (Math.hypot(dx, dy) > 4) didDrag = true;
+        if (!didDrag) return;
+        camPanX = E.clamp(dragStart.px + dx, -360, 360);
+        camPanY = E.clamp(dragStart.py + dy, -280, 280);
+        applyCameraTransform();
+      }, { passive: true });
+
+      window.addEventListener('pointerup', () => { dragMode = null; dragStart = null; }, { passive: true });
+
+      stageWrap.addEventListener('wheel', (e) => {
+        if (is3DMode || activeView !== 'stage') return;
+        e.preventDefault();
+        const norm = E.clamp(e.deltaY, -120, 120) / 100;
+        camZoom = E.clamp(camZoom * Math.pow(0.92, norm), 0.55, 2.8);
+        applyCameraTransform();
+      }, { passive: false });
+
+      stageCanvas.addEventListener('click', (e) => {
+        if (is3DMode || !actor || didDrag || actor.def.onPointer) return;
+        const pt = canvasPoint(e);
+        const rawLx = actor.facing < 0 ? actor.logicalW - pt.lx : pt.lx;
+        let hitZone = null;
+        for (const [zName, z] of Object.entries(actor.hitZones || {})) {
+          if (Math.hypot(rawLx - z.x, pt.ly - z.y) <= z.r) { hitZone = zName; break; }
+        }
+        if (actor.def.onInteract) actor.def.onInteract(actor, hitZone, 'tap');
+        syncStateButtons();
+        syncHud();
+      });
+
+      stageCanvas.addEventListener('dblclick', () => {
+        if (is3DMode || !actor || actor.def.onPointer) return;
+        if (actor.def.onInteract) actor.def.onInteract(actor, 'body', 'double-tap');
+        syncStateButtons();
+        syncHud();
+      });
+
+      let modalSelectCtrl = null;
+
+      function openModal(title, renderBodyFn, actions, opts = {}) {
+        lastObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+        lastObjectUrls = [];
+        modalTitle.textContent = title;
+        modalCard.classList.toggle('code-modal', Boolean(opts.isCode));
+        modalCard.classList.toggle('compact-modal', Boolean(opts.isCompact));
+        modalBody.innerHTML = '';
+        modalFootNote.textContent = opts.footNote || '';
+        modalActions.innerHTML = '';
+        modalSeg.innerHTML = '';
+        modalSelectCtrl = null;
+        if (opts.segments && opts.segments.length > 0) {
+          modalSeg.hidden = false;
+          const activeSeg = opts.segments.find((s) => s.active) || opts.segments[0];
+          const segMap = new Map(opts.segments.map((s) => [s.id, s]));
+          modalSelectCtrl = createBoxSelect(
+            modalSeg,
+            opts.segments.map((s) => ({ value: s.id, label: s.label })),
+            activeSeg.id,
+            (val) => {
+              const chosen = segMap.get(val);
+              if (chosen && chosen.onSelect) chosen.onSelect(chosen.id);
+            }
+          );
+        } else {
+          modalSeg.hidden = true;
+        }
+        renderBodyFn(modalBody);
+        actions.forEach((act) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = act.primary ? 'primary' : '';
+          btn.textContent = act.label;
+          btn.onclick = act.onClick;
+          modalActions.appendChild(btn);
+        });
+        if (opts.objectUrl) lastObjectUrls.push(opts.objectUrl);
+        modalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+        lastObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+        lastObjectUrls = [];
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function highlightSyntax(code, lang) {
+        const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let h = esc(code);
+        if (lang === 'html') {
+          h = h.replace(/(&lt;\/?)([a-zA-Z0-9-]+)([^&]*?)(\/?&gt;)/g, (_, o, tag, attrs, c) => {
+            const styledAttrs = attrs.replace(/([a-zA-Z-:]+)(=)(&quot;[^&]*?&quot;|"[^"]*?")/g, '<span class="tok-prop">$1</span>$2<span class="tok-str">$3</span>');
+            return `<span class="tok-tag">${o}${tag}</span>${styledAttrs}<span class="tok-tag">${c}</span>`;
+          });
+          return h;
+        }
+        const strings = [];
+        h = h.replace(/('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`)/g, (m) => {
+          const idx = strings.push(`<span class="tok-str">${m}</span>`) - 1;
+          return `@@STR${idx}@@`;
+        });
+        h = h.replace(/\b(import|export|from|default|const|let|var|function|return|new|class|extends|if|else|for|of|in|while|switch|case|break|async|await|type|interface|typeof|true|false|null|undefined)\b/g, '<span class="tok-kw">$1</span>');
+        h = h.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+        h = h.replace(/\b([A-Za-z_$][\w$]*)\s*(?=\()/g, '<span class="tok-fn">$1</span>');
+        h = h.replace(/@@STR(\d+)@@/g, (_, idx) => strings[Number(idx)]);
+        return h;
+      }
+
+      function safeScriptBody(s) {
+        return String(s || '').split(END_SCRIPT).join('<\\/' + 'script>');
+      }
+
+      function extractExportNames(src) {
+        const names = [];
+        const re = /^export\s+(?:async\s+)?(?:function|class|const|let)\s+([A-Za-z0-9_]+)/gm;
+        let m;
+        while ((m = re.exec(src)) !== null) names.push(m[1]);
+        return names;
+      }
+
+      function detectFactoryName(src, fallbackId) {
+        const m = src.match(/export\s+function\s+(create[A-Za-z0-9_]+Definition)\s*\(/);
+        if (m) return m[1];
+        return 'create' + fallbackId.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('').replace(/3d$/i, '3D') + 'Definition';
+      }
+
+      function stripModuleSyntax(s) {
+        return s
+          .split('\n')
+          .filter((l) => !l.startsWith('export default ') && !l.startsWith('import '))
+          .map((l) => (l.startsWith('export ') ? l.slice(7) : l))
+          .join('\n');
+      }
+
+      function buildStandalone3DHtml(def) {
+        const threeSrc = safeScriptBody(window.THREE_VENDOR_SOURCE || '');
+        const rawEng = window.STAGE3D_SOURCE || '';
+        const rawScene = (window.ENTITY_SOURCES && window.ENTITY_SOURCES[def.id]) || '';
+        const engExports = extractExportNames(rawEng);
+        const fnName = detectFactoryName(rawScene, def.id);
+        return [
+          '<!DOCTYPE html>',
+          '<html lang="en">',
+          '<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />',
+          `<title>${def.displayName} — Interactive 3D Diorama</title>`,
+          `<style>html,body,#stage{margin:0;width:100%;height:100%;overflow:hidden;background:${def.bgHex || '#0d1629'};}</style>`,
+          '</head><body><div id="stage"></div>',
+          '<script>' + threeSrc + END_SCRIPT,
+          '<script>',
+          'const D3 = (function() {',
+          safeScriptBody(stripModuleSyntax(rawEng)),
+          `return { ${engExports.join(', ')} };`,
+          '})();',
+          safeScriptBody(stripModuleSyntax(rawScene)),
+          `const host = new D3.Diorama3DHost(window.THREE, document.getElementById('stage'), ${fnName}());`,
+          'window.addEventListener("resize", () => host.resize());',
+          'window.addEventListener("pagehide", () => host.dispose());',
+          'let last = 0;',
+          'function loop(now) { if (document.hidden) { last = 0; requestAnimationFrame(loop); return; } const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; host.step(dt); requestAnimationFrame(loop); }',
+          'requestAnimationFrame(loop);',
+          END_SCRIPT,
+          '</body></html>',
+        ].join('\n');
+      }
+
+      function buildStandalone2DHtml(def) {
+        const rawEng = window.RIG2D_SOURCE || '';
+        const rawEnt = (window.ENTITY_SOURCES && window.ENTITY_SOURCES[def.id]) || '';
+        const engExports = extractExportNames(rawEng);
+        const fnName = detectFactoryName(rawEnt, def.id);
+        return [
+          '<!DOCTYPE html>',
+          '<html lang="en">',
+          '<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />',
+          `<title>${def.displayName} — Interactive 2D Entity</title>`,
+          '<style>html,body{margin:0;height:100%;background:#0b0b0d;display:grid;place-items:center;overflow:hidden;user-select:none;}canvas{display:block;touch-action:none;}</style>',
+          '</head><body><canvas id="c"></canvas>',
+          '<script>',
+          'const E = (function() {',
+          safeScriptBody(stripModuleSyntax(rawEng)),
+          `return { ${engExports.join(', ')} };`,
+          '})();',
+          safeScriptBody(stripModuleSyntax(rawEnt)),
+          `const def = E.normalizeEntityDefinition(${fnName}(E));`,
+          'const actor = new E.CharacterActor(def, { isDark: true });',
+          'const c = document.getElementById("c"); const ctx = c.getContext("2d");',
+          'const dpr = Math.min(window.devicePixelRatio || 1, 1.5);',
+          'const lw = def.logicalWidth || 320, lh = def.logicalHeight || 300;',
+          'const cssW = lw * 1.45, cssH = lh * 1.45;',
+          'c.style.width = cssW + "px"; c.style.height = cssH + "px";',
+          'c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);',
+          'const toPt = (e) => { const r = c.getBoundingClientRect(); return { lx: ((e.clientX - r.left) / r.width) * lw, ly: ((e.clientY - r.top) / r.height) * lh }; };',
+          'c.addEventListener("pointerdown", (e) => { if (def.onPointer) { const p = toPt(e); const cur = def.onPointer(actor, "down", p.lx, p.ly); if (cur) c.style.cursor = cur; } });',
+          'c.addEventListener("pointermove", (e) => { const p = toPt(e); if (def.onPointer) { const cur = def.onPointer(actor, "move", p.lx, p.ly); if (cur) c.style.cursor = cur; } });',
+          'window.addEventListener("pointermove", (e) => { if (!def.onPointer) return; const r = c.getBoundingClientRect(); const nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width * 0.5)) / Math.max(r.width * 1.2, 260))); const ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height * 0.44)) / Math.max(r.width * 1.2, 260))); def.onPointer(actor, "look", nx, ny); });',
+          'window.addEventListener("pointerup", (e) => { if (def.onPointer) { const p = toPt(e); const cur = def.onPointer(actor, "up", p.lx, p.ly); if (cur) c.style.cursor = cur; } });',
+          'let last = 0;',
+          'function loop(now) { if (document.hidden) { last = 0; requestAnimationFrame(loop); return; } const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; actor.update(dt); ctx.clearRect(0, 0, c.width, c.height); actor.render(ctx, { scale: c.width / lw }); requestAnimationFrame(loop); }',
+          'requestAnimationFrame(loop);',
+          END_SCRIPT,
+          '</body></html>',
+        ].join('\n');
+      }
+
+      document.getElementById('exp-code').onclick = () => {
+        const def = DEFS[activeIdx];
+        const files = is3DMode
+          ? [
+              { id: 'standalone', label: 'SHAREABLE HTML (1 FILE)', filename: `${def.id}-standalone.html`, lang: 'html', code: buildStandalone3DHtml(def) },
+              { id: 'scene', label: 'SCENE (.JS)', filename: `${def.id}.js`, lang: 'js', code: (window.ENTITY_SOURCES && window.ENTITY_SOURCES[def.id]) || '' },
+              { id: 'engine3d', label: '3D ENGINE (.JS)', filename: 'stage3d.js', lang: 'js', code: window.STAGE3D_SOURCE || '' },
+            ]
+          : [
+              { id: 'standalone', label: 'SHAREABLE HTML (1 FILE)', filename: `${def.id}-standalone.html`, lang: 'html', code: buildStandalone2DHtml(def) },
+              { id: 'entity', label: 'ENTITY (.JS)', filename: `${def.id}.js`, lang: 'js', code: (window.ENTITY_SOURCES && window.ENTITY_SOURCES[def.id]) || '' },
+              { id: 'engine', label: 'ENGINE (.JS)', filename: 'rig2d.js', lang: 'js', code: window.RIG2D_SOURCE || '' },
+            ];
+        let activeTab = files[0];
+        let renderTabFn = null;
+        openModal('CODE & STANDALONE INTEGRATION', (body) => {
+          const shell = document.createElement('div');
+          shell.className = 'code-shell';
+          const pre = document.createElement('pre');
+          pre.className = 'code-pre';
+          renderTabFn = (f) => {
+            activeTab = f;
+            const isLarge = f.code.length > 14000;
+            const previewCode = f.code.length > 24000
+              ? f.code.slice(0, 24000) + '\n\n... (preview truncated for 120fps scrolling — click DOWNLOAD FILE for complete self-contained file)'
+              : f.code;
+            if (isLarge) {
+              pre.textContent = previewCode;
+            } else {
+              pre.innerHTML = highlightSyntax(previewCode, f.lang);
+            }
+            pre.scrollTop = 0;
+            const kb = Math.max(1, Math.round(f.code.length / 1024));
+            modalFootNote.textContent = f.id === 'standalone' ? `${f.filename} · ${kb} KB · Single offline file — share & double-click to run` : `${f.filename} · ${kb} KB`;
+          };
+          shell.appendChild(pre);
+          body.appendChild(shell);
+          renderTabFn(files[0]);
+        }, [
+          { label: 'COPY FILE', onClick: () => { navigator.clipboard?.writeText(activeTab.code); setStatus('COPIED'); } },
+          { label: 'DOWNLOAD FILE', primary: true, onClick: () => { triggerDownload(new Blob([activeTab.code], { type: 'text/plain;charset=utf-8' }), activeTab.filename); setStatus('SAVED'); } },
+        ], {
+          isCode: true,
+          segments: files.map((f, i) => ({
+            id: f.id,
+            label: f.label,
+            active: i === 0,
+            onSelect: () => { if (renderTabFn) renderTabFn(f); },
+          })),
+        });
+      };
+
+      document.getElementById('exp-sheet').onclick = () => {
+        if (!actor || is3DMode) return;
+        const def = DEFS[activeIdx];
+        const animList = Object.entries(def.states).map(([name, st]) => ({
+          name,
+          frameCount: Math.max(6, Math.min(12, Math.round((st.duration || 1.2) * 8))),
+          fps: 12,
+        }));
+        const baked = E.bakeSpriteSheet(actor, animList, { frameW: 160, frameH: 150, isDark, style: actor.style });
+        const pngDataUrl = baked.canvas.toDataURL('image/png');
+        const atlasJson = JSON.stringify(baked.atlas, null, 2);
+        openModal('SPRITE SHEET & ATLAS', (body) => {
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px;align-items:center;';
+          const img = document.createElement('img');
+          img.src = pngDataUrl;
+          img.alt = `${def.displayName} sprite sheet`;
+          img.className = 'modal-preview-img ready';
+          const stg = document.createElement('div');
+          stg.className = `modal-media-stage square-stage ${isDark ? 'checker-dark' : 'checker-light'}`;
+          const meta = document.createElement('div');
+          meta.style.cssText = 'font:11px/1.5 ui-monospace,monospace;color:var(--muted);';
+          meta.textContent = `${baked.canvas.width} x ${baked.canvas.height} px · ${Object.keys(baked.atlas.frames).length} frames · ${animList.length} animations`;
+          stg.appendChild(img);
+          wrap.append(stg, meta);
+          body.appendChild(wrap);
+          modalFootNote.textContent = `${def.id}-sheet.png · ${Object.keys(baked.atlas.frames).length} FRAMES`;
+        }, [
+          {
+            label: 'DOWNLOAD JSON',
+            onClick: () => {
+              triggerDownload(new Blob([atlasJson], { type: 'application/json' }), `${def.id}-atlas.json`);
+              setStatus('SAVED');
+            },
+          },
+          {
+            label: 'DOWNLOAD PNG',
+            primary: true,
+            onClick: () => {
+              baked.canvas.toBlob((blob) => {
+                if (blob) { triggerDownload(blob, `${def.id}-sheet.png`); setStatus('SAVED'); }
+              }, 'image/png');
+            },
+          },
+          {
+            label: 'ZIP BUNDLE',
+            onClick: () => {
+              baked.canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                const pngBytes = new Uint8Array(await blob.arrayBuffer());
+                const zipBytes = E.buildStoreZip([
+                  { name: `${def.id}-sheet.png`, data: pngBytes },
+                  { name: `${def.id}-atlas.json`, data: new TextEncoder().encode(atlasJson) },
+                ]);
+                triggerDownload(new Blob([zipBytes], { type: 'application/zip' }), `${def.id}-sprites.zip`);
+                setStatus('SAVED');
+              }, 'image/png');
+            },
+          },
+        ]);
+      };
+
+      function setModalSegmentState(activeId, disabled) {
+        if (modalSelectCtrl) modalSelectCtrl.setValue(activeId);
+        const trig = modalSeg.querySelector('button');
+        if (trig) trig.disabled = Boolean(disabled);
+      }
+
+      function createModalMediaStage(initialLabel) {
+        modalBody.innerHTML = '';
+        const stage = document.createElement('div');
+        stage.className = 'modal-media-stage';
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-progress-overlay';
+        const txt = document.createElement('div');
+        txt.textContent = initialLabel;
+        const bar = document.createElement('div');
+        bar.className = 'modal-progress-bar';
+        const fill = document.createElement('div');
+        fill.className = 'modal-progress-fill';
+        bar.appendChild(fill);
+        overlay.appendChild(txt);
+        overlay.appendChild(bar);
+        stage.appendChild(overlay);
+        modalBody.appendChild(stage);
+        let activeMedia = null;
+        return {
+          showProgress(label, pct = 0) {
+            overlay.classList.remove('done');
+            txt.textContent = label;
+            fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+          },
+          updateProgress(label, pct) {
+            txt.textContent = label;
+            fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+          },
+          async mountImage(src, alt, pixelated = false) {
+            const img = document.createElement('img');
+            img.className = 'modal-preview-img';
+            img.alt = alt;
+            if (pixelated) img.style.imageRendering = 'pixelated';
+            img.src = src;
+            try { if (img.decode) await img.decode(); } catch (_) {}
+            if (activeMedia) activeMedia.remove();
+            activeMedia = img;
+            stage.insertBefore(img, overlay);
+            img.classList.add('ready');
+            overlay.classList.add('done');
+          },
+          async mountVideo(src) {
+            const vid = document.createElement('video');
+            vid.className = 'modal-preview-video';
+            vid.controls = true;
+            vid.loop = true;
+            vid.autoplay = true;
+            vid.muted = true;
+            vid.playsInline = true;
+            const readyP = new Promise((res) => {
+              const done = () => res();
+              vid.addEventListener('loadeddata', done, { once: true });
+              vid.addEventListener('error', done, { once: true });
+              setTimeout(done, 1200);
+            });
+            vid.src = src;
+            if (activeMedia) activeMedia.remove();
+            activeMedia = vid;
+            stage.insertBefore(vid, overlay);
+            await readyP;
+            vid.classList.add('ready');
+            overlay.classList.add('done');
+          },
+          showError(message) {
+            if (activeMedia) { activeMedia.remove(); activeMedia = null; }
+            overlay.classList.remove('done');
+            txt.textContent = message;
+            fill.style.width = '0%';
+          },
+        };
+      }
+
+      function build3DGifAsync(mode, onProgress) {
+        return new Promise((resolve) => {
+          const def = DEFS[activeIdx];
+          const w = 640;
+          const h = 400;
+          const isTurn = mode === 'turntable';
+          const total = isTurn ? 72 : 40;
+          const delayCs = isTurn ? 8 : 6;
+          const dt = delayCs / 100;
+
+          const off = document.createElement('canvas');
+          off.width = w;
+          off.height = h;
+          const octx = off.getContext('2d', { willReadFrequently: true });
+          octx.imageSmoothingEnabled = true;
+          octx.imageSmoothingQuality = 'high';
+          const enc = new E.Gif89aEncoder(w, h, delayCs, { dither: true });
+
+          const prevPaused = host3d.paused;
+          const orb = host3d.orbit;
+          const saved = orb ? {
+            theta: orb.theta,
+            phi: orb.phi,
+            radius: orb.radius,
+            thetaGoal: orb.thetaGoal,
+            phiGoal: orb.phiGoal,
+            radiusGoal: orb.radiusGoal,
+            autoRotate: orb.autoRotate,
+            tx: orb.target.x,
+            ty: orb.target.y,
+            tz: orb.target.z,
+          } : null;
+
+          if (orb) orb.autoRotate = false;
+          host3d.paused = false;
+
+          const src = host3d.canvas;
+          const srcW = src.width || w;
+          const srcH = src.height || h;
+          const srcAspect = srcW / srcH;
+          const dstAspect = w / h;
+          let sx = 0, sy = 0, sw = srcW, sh = srcH;
+          if (srcAspect > dstAspect) {
+            sw = Math.round(srcH * dstAspect);
+            sx = Math.round((srcW - sw) * 0.5);
+          } else {
+            sh = Math.round(srcW / dstAspect);
+            sy = Math.round((srcH - sh) * 0.5);
+          }
+
+          let f = 0;
+          const stepChunk = () => {
+            const end = Math.min(total, f + 4);
+            for (; f < end; f++) {
+              if (isTurn && orb && saved) {
+                const ang = saved.theta + (f / total) * Math.PI * 2;
+                orb.setImmediate(ang, saved.phi, saved.radius, [saved.tx, saved.ty, saved.tz]);
+              }
+              host3d.step(dt);
+              octx.fillStyle = def.bgHex || '#0b1220';
+              octx.fillRect(0, 0, w, h);
+              octx.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+              enc.addFrame(octx.getImageData(0, 0, w, h).data);
+            }
+            if (onProgress) onProgress((f / total) * 0.85);
+            if (f < total) {
+              requestAnimationFrame(stepChunk);
+              return;
+            }
+            if (orb && saved) {
+              orb.setImmediate(saved.theta, saved.phi, saved.radius, [saved.tx, saved.ty, saved.tz]);
+              orb.thetaGoal = saved.thetaGoal;
+              orb.phiGoal = saved.phiGoal;
+              orb.radiusGoal = saved.radiusGoal;
+              orb.autoRotate = saved.autoRotate;
+              host3d.step(0.001);
+            }
+            host3d.paused = prevPaused;
+
+            requestAnimationFrame(() => {
+              const bytes = enc.encode();
+              if (onProgress) onProgress(1);
+              resolve({
+                blob: new Blob([bytes], { type: 'image/gif' }),
+                bytes,
+                w,
+                h,
+                fps: +(100 / delayCs).toFixed(1),
+                durSec: +((total * delayCs) / 100).toFixed(1),
+              });
+            });
+          };
+          requestAnimationFrame(stepChunk);
+        });
+      }
+
+      document.getElementById('exp-gif').onclick = () => {
+        const def = DEFS[activeIdx];
+        if (is3DMode && host3d) {
+          let activeMode = 'current';
+          let currentRes = null;
+          let busy = false;
+          let stage = null;
+
+          const runMode = async (mode) => {
+            if (busy || !stage) return;
+            busy = true;
+            activeMode = mode;
+            setModalSegmentState(activeMode, true);
+            const dlBtn = modalActions.querySelector('button.primary');
+            if (dlBtn) dlBtn.disabled = true;
+            const titleLabel = mode === 'turntable' ? 'ENCODING 360° ORBIT' : 'ENCODING LIVE LOOP';
+            modalFootNote.textContent = mode === 'turntable'
+              ? '72 frames · 5.8s smooth 360° showcase rotation'
+              : '40 frames · 2.4s real-time seamless loop';
+            stage.showProgress(`${titleLabel} · 0%`, 0);
+            const res = await build3DGifAsync(mode, (p) => {
+              const pct = Math.round(p * 100);
+              stage.updateProgress(`${titleLabel} · ${pct}%`, pct);
+            });
+            const url = URL.createObjectURL(res.blob);
+            lastObjectUrls.push(url);
+            currentRes = res;
+            await stage.mountImage(url, `${def.displayName} 3D animated GIF`, false);
+            busy = false;
+            setModalSegmentState(activeMode, false);
+            if (dlBtn) dlBtn.disabled = false;
+            modalFootNote.textContent = `${def.id}-${host3d.state}-${activeMode}.gif · ${res.w}×${res.h} · ${res.durSec}s · ${Math.max(1, Math.round(res.bytes.length / 1024))} KB`;
+          };
+
+          openModal('EXPORT 3D GIF', () => {
+            stage = createModalMediaStage('ENCODING LIVE LOOP · 0%');
+          }, [
+            {
+              label: 'DOWNLOAD GIF',
+              primary: true,
+              onClick: () => {
+                if (!currentRes || busy) return;
+                triggerDownload(currentRes.blob, `${def.id}-${host3d.state}-${activeMode}.gif`);
+                setStatus('SAVED');
+              },
+            },
+          ], {
+            isCompact: true,
+            segments: [
+              { id: 'current', label: 'CURRENT', active: true, onSelect: () => { if (!busy && activeMode !== 'current') runMode('current'); } },
+              { id: 'turntable', label: '360° ORBIT', active: false, onSelect: () => { if (!busy && activeMode !== 'turntable') runMode('turntable'); } },
+            ],
+          });
+          runMode('current');
+          return;
+        }
+
+        if (!actor) return;
+        const baseW = def.logicalWidth || 320;
+        const baseH = def.logicalHeight || 300;
+        const w = 600;
+        const h = 520;
+        const isPixel = actor.style === 'hi-bit-pixel';
+        const bounds = E.measureActorOpticalBounds(def, {
+          isDark,
+          style: actor.style,
+          params: actor.dna,
+          facing: actor.facing,
+          state: actor.state,
+        });
+        const fitScale = isPixel
+          ? 2
+          : E.clamp(Math.min((w * 0.68) / bounds.w, (h * 0.68) / bounds.h), 1.35, 2.45);
+
+        let bgMode = 'theme';
+        let activeBlob = null;
+        let stage = null;
+        let gifJobSeq = 0;
+
+        const encode2DGif = async (mode) => {
+          const myJob = ++gifJobSeq;
+          bgMode = mode;
+          setModalSegmentState(bgMode, true);
+          const transparent = mode === 'transparent';
+          const stgEl = modalBody.querySelector('.modal-media-stage');
+          if (stgEl) {
+            stgEl.classList.add('square-stage');
+            stgEl.classList.toggle('checker-dark', transparent && isDark);
+            stgEl.classList.toggle('checker-light', transparent && !isDark);
+          }
+          stage.showProgress('ENCODING 2D GIF...', 35);
+          await new Promise((r) => requestAnimationFrame(r));
+          if (myJob !== gifJobSeq) return;
+
+          const activeStyle = actor.renderStyle || actor.style || 'cel-comic';
+          const off = document.createElement('canvas');
+          off.width = w;
+          off.height = h;
+          const octx = off.getContext('2d', { willReadFrequently: true });
+          octx.imageSmoothingEnabled = !isPixel;
+          if (!isPixel) octx.imageSmoothingQuality = 'high';
+
+          const enc = new E.Gif89aEncoder(w, h, 4, {
+            transparent,
+            dither: !isPixel && !transparent,
+            perFramePalette: true,
+          });
+          const clone = new E.CharacterActor(def, {
+            isDark,
+            theme: isDark ? 'dark' : 'light',
+            style: activeStyle,
+            renderStyle: activeStyle,
+            dna: { ...actor.dna },
+          });
+          clone.setFacing(actor.facing);
+          clone.setState(actor.state, { loop: true });
+          for (let i = 0; i < 45; i++) clone.update(1 / 60);
+
+          const stageOff = document.createElement('canvas');
+          stageOff.width = Math.round(baseW * fitScale);
+          stageOff.height = Math.round(baseH * fitScale);
+          const sctx = stageOff.getContext('2d');
+          sctx.imageSmoothingEnabled = !isPixel;
+
+          const drawX = Math.round(w * 0.5 - bounds.cx * fitScale);
+          const drawY = Math.round(h * 0.5 - bounds.cy * fitScale);
+          const themeHex = isDark ? '#0b0b0d' : '#f7f7f9';
+          const total = 36;
+
+          for (let f = 0; f < total; f++) {
+            octx.setTransform(1, 0, 0, 1, 0, 0);
+            octx.clearRect(0, 0, w, h);
+            if (!transparent) {
+              octx.fillStyle = themeHex;
+              octx.fillRect(0, 0, w, h);
+            }
+            sctx.setTransform(1, 0, 0, 1, 0, 0);
+            sctx.clearRect(0, 0, stageOff.width, stageOff.height);
+            clone.render(sctx, { scale: fitScale, preserveBackground: true });
+            octx.drawImage(stageOff, drawX, drawY);
+            enc.addFrame(octx.getImageData(0, 0, w, h).data);
+            clone.update(1 / 25);
+          }
+          if (myJob !== gifJobSeq) return;
+          const gifBytes = enc.encode();
+          activeBlob = new Blob([gifBytes], { type: 'image/gif' });
+          const url = URL.createObjectURL(activeBlob);
+          lastObjectUrls.push(url);
+          await stage.mountImage(url, `${def.displayName} animated GIF`, isPixel);
+          if (myJob !== gifJobSeq) return;
+          setModalSegmentState(bgMode, false);
+          const modeTag = transparent ? 'TRANSPARENT' : (isDark ? 'DARK BG' : 'LIGHT BG');
+          modalFootNote.textContent = `${def.id}-${actor.state}.gif · ${w}×${h} · ${modeTag} · ${Math.max(1, Math.round(gifBytes.length / 1024))} KB`;
+        };
+
+        openModal('EXPORT 2D GIF', () => {
+          stage = createModalMediaStage('ENCODING 2D GIF...');
+        }, [
+          {
+            label: 'DOWNLOAD GIF',
+            primary: true,
+            onClick: () => {
+              if (!activeBlob) return;
+              const suffix = bgMode === 'transparent' ? '-alpha' : (isDark ? '-dark' : '-light');
+              triggerDownload(activeBlob, `${def.id}-${actor.state}${suffix}.gif`);
+              setStatus('SAVED');
+            },
+          },
+        ], {
+          isCompact: true,
+          segments: [
+            { id: 'theme', label: isDark ? 'DARK BG' : 'LIGHT BG', active: true, onSelect: () => { if (bgMode !== 'theme') encode2DGif('theme'); } },
+            { id: 'transparent', label: 'TRANSPARENT', active: false, onSelect: () => { if (bgMode !== 'transparent') encode2DGif('transparent'); } },
+          ],
+        });
+        encode2DGif('theme');
+      };
+
+      let recordingBusy = false;
+      async function captureVideoFormat(format, onProgressCb) {
+        if (is3DMode && host3d) {
+          const wasPaused = paused;
+          paused = false;
+          host3d.paused = false;
+          try {
+            return await E.recordPromoReel(host3d.canvas, {
+              durationMs: 3200,
+              fps: 60,
+              format,
+              aspectRatio: 16 / 10,
+              bgColor: DEFS[activeIdx].bgHex || '#0b1324',
+              onBeforeCapture: () => {
+                if (host3d && host3d.renderer) host3d.step(1 / 60);
+              },
+              onProgress: onProgressCb,
+            });
+          } finally {
+            paused = wasPaused;
+            host3d.paused = wasPaused;
+          }
+        }
+
+        const def = DEFS[activeIdx];
+        const outW = 1280;
+        const outH = 800;
+        const boxCanvas = document.createElement('canvas');
+        boxCanvas.width = outW;
+        boxCanvas.height = outH;
+        const sctx = boxCanvas.getContext('2d');
+        const isPixel = actor.style === 'hi-bit-pixel';
+        sctx.imageSmoothingEnabled = !isPixel;
+        if (!isPixel) sctx.imageSmoothingQuality = 'high';
+
+        const bounds = E.measureActorOpticalBounds(def, {
+          isDark,
+          style: actor.style,
+          params: actor.dna,
+          facing: actor.facing,
+          state: actor.state,
+        });
+        const fitScale = isPixel
+          ? 3
+          : E.clamp(Math.min((outW * 0.56) / bounds.w, (outH * 0.64) / bounds.h), 1.8, 3.6);
+
+        const charCanvas = document.createElement('canvas');
+        charCanvas.width = Math.round((def.logicalWidth || 320) * fitScale);
+        charCanvas.height = Math.round((def.logicalHeight || 300) * fitScale);
+        const cctx = charCanvas.getContext('2d');
+        cctx.imageSmoothingEnabled = !isPixel;
+
+        const clone = new E.CharacterActor(def, { isDark, theme: isDark ? 'dark' : 'light', style: actor.renderStyle || actor.style, renderStyle: actor.renderStyle || actor.style, dna: { ...actor.dna } });
+        clone.setFacing(actor.facing);
+        clone.setState(actor.state, { loop: true });
+        for (let i = 0; i < 45; i++) clone.update(1 / 60);
+
+        const drawX = Math.round(outW * 0.5 - bounds.cx * fitScale);
+        const drawY = Math.round(outH * 0.46 - bounds.cy * fitScale);
+        const bgOuter = isDark ? '#090a0e' : '#eceff4';
+        const bgInner = isDark ? '#151823' : '#ffffff';
+
+        return await E.recordPromoReel(boxCanvas, {
+          durationMs: 3200,
+          fps: 60,
+          format,
+          aspectRatio: 16 / 10,
+          bgColor: bgOuter,
+          onBeforeCapture: () => {
+            clone.update(1 / 60);
+            const grad = sctx.createRadialGradient(outW * 0.5, outH * 0.46, 36, outW * 0.5, outH * 0.5, outW * 0.62);
+            grad.addColorStop(0, bgInner);
+            grad.addColorStop(1, bgOuter);
+            sctx.fillStyle = grad;
+            sctx.fillRect(0, 0, outW, outH);
+            cctx.clearRect(0, 0, charCanvas.width, charCanvas.height);
+            clone.render(cctx, { scale: fitScale, preserveBackground: true });
+            sctx.drawImage(charCanvas, drawX, drawY);
+          },
+          onProgress: onProgressCb,
+        });
+      }
+
+      document.getElementById('exp-video').onclick = async () => {
+        if (recordingBusy) return;
+        const def = DEFS[activeIdx];
+        const sourceCanvas = is3DMode && host3d ? host3d.canvas : stageCanvas;
+        if (!sourceCanvas) return;
+        const supported = E.getSupportedVideoFormats ? E.getSupportedVideoFormats() : [];
+        let activeFmt = supported.length ? supported[0].format : 'mp4';
+
+        let blob = null;
+        let ext = activeFmt;
+        let stage = null;
+
+        const recordFormat = async (fmtKey) => {
+          if (recordingBusy || !stage) return;
+          recordingBusy = true;
+          activeFmt = fmtKey;
+          setModalSegmentState(activeFmt, true);
+          const dlBtn = modalActions.querySelector('button.primary');
+          if (dlBtn) dlBtn.disabled = true;
+          modalFootNote.textContent = `Recording 60 FPS ${fmtKey.toUpperCase()}...`;
+          stage.showProgress(`RECORDING ${fmtKey.toUpperCase()} · 0%`, 0);
+          try {
+            const rec = await captureVideoFormat(fmtKey, (p) => {
+              const pct = Math.round(p * 100);
+              stage.updateProgress(`RECORDING ${fmtKey.toUpperCase()} · ${pct}%`, pct);
+            });
+            blob = rec && rec.blob ? rec.blob : rec;
+            ext = (rec && rec.ext) || fmtKey;
+            activeFmt = ext;
+            const url = URL.createObjectURL(blob);
+            lastObjectUrls.push(url);
+            await stage.mountVideo(url);
+            recordingBusy = false;
+            setModalSegmentState(activeFmt, false);
+            if (dlBtn) {
+              dlBtn.disabled = false;
+              dlBtn.textContent = `DOWNLOAD ${ext.toUpperCase()}`;
+            }
+            modalFootNote.textContent = `${def.id}-reel.${ext} · ${Math.max(1, Math.round(blob.size / 1024))} KB · 60 FPS · ${ext.toUpperCase()}`;
+          } catch (err) {
+            recordingBusy = false;
+            setModalSegmentState(activeFmt, false);
+            stage.showError(`MediaRecorder error: ${err && err.message ? err.message : String(err)}`);
+          }
+        };
+
+        openModal('EXPORT 60FPS VIDEO', () => {
+          stage = createModalMediaStage(`RECORDING ${activeFmt.toUpperCase()} · 0%`);
+        }, [
+          {
+            label: `DOWNLOAD ${activeFmt.toUpperCase()}`,
+            primary: true,
+            onClick: () => {
+              if (!blob || recordingBusy) return;
+              triggerDownload(blob, `${def.id}-reel.${ext}`);
+              setStatus('SAVED');
+            },
+          },
+        ], {
+          isCompact: true,
+          segments: supported.length > 1
+            ? supported.map((fmt) => ({
+                id: fmt.format,
+                label: fmt.format.toUpperCase(),
+                active: fmt.format === activeFmt,
+                onSelect: () => { if (!recordingBusy && activeFmt !== fmt.format) recordFormat(fmt.format); },
+              }))
+            : [],
+        });
+        recordFormat(activeFmt);
+      };
+
+      document.getElementById('exp-dna').onclick = () => {
+        const def = DEFS[activeIdx];
+        const payload = {
+          version: '1.0.0',
+          entityId: def.id,
+          displayName: def.displayName,
+          renderer: is3DMode ? 'three-3d' : 'canvas-2d',
+          state: is3DMode && host3d ? host3d.state : (actor ? actor.state : def.defaultState),
+          dna: is3DMode && host3d ? { ...host3d.dna } : (actor ? { ...actor.dna } : { ...(def.defaultDna || {}) }),
+        };
+        const jsonText = JSON.stringify(payload, null, 2);
+        openModal('ENTITY PARAMETERS (JSON)', (body) => {
+          const pre = document.createElement('pre');
+          pre.className = 'code-pre';
+          pre.style.maxHeight = '360px';
+          pre.innerHTML = highlightSyntax(jsonText, 'json');
+          body.appendChild(pre);
+          modalFootNote.textContent = `${def.id}-dna.json · ${jsonText.length} B`;
+        }, [
+          { label: 'COPY JSON', onClick: () => { navigator.clipboard?.writeText(jsonText); setStatus('COPIED'); } },
+          { label: 'DOWNLOAD JSON', primary: true, onClick: () => { triggerDownload(new Blob([jsonText], { type: 'application/json' }), `${def.id}-dna.json`); setStatus('SAVED'); } },
+        ], { isCompact: true });
+      };
+
+      document.getElementById('modal-close').onclick = closeModal;
+      modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+      document.getElementById('btn-theme').onclick = () => {
+        isDark = !isDark;
+        document.body.classList.toggle('light', !isDark);
+        document.getElementById('btn-theme').textContent = isDark ? 'LIGHT' : 'DARK';
+        if (actor) actor.setDark(isDark);
+        if (activeView === 'audit') renderAuditGrid();
+      };
+      function setInspectorOpen(open) {
+        inspector.classList.toggle('open', open);
+        if (mainEl) mainEl.classList.toggle('inspector-open', open);
+        document.getElementById('btn-inspector').classList.toggle('active', open);
+        if (host3d) {
+          let ticks = 0;
+          const syncResize = () => {
+            if (host3d) host3d.resize();
+            if (++ticks < 18) requestAnimationFrame(syncResize);
+          };
+          requestAnimationFrame(syncResize);
+        }
+      }
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (host3d) host3d.resize();
+        });
+        const stageCol = document.querySelector('.stage-column');
+        if (stageCol) ro.observe(stageCol);
+      }
+      document.getElementById('btn-inspector').onclick = () => {
+        setInspectorOpen(!inspector.classList.contains('open'));
+      };
+      document.getElementById('btn-cam-reset').onclick = resetCamera;
+      let grid3d = false;
+      let edges3d = true;
+      let orbit3d = false;
+      document.getElementById('btn-3d-grid').onclick = () => {
+        grid3d = !grid3d;
+        const b = document.getElementById('btn-3d-grid');
+        b.textContent = grid3d ? 'GRID: ON' : 'GRID: OFF';
+        b.classList.toggle('active', grid3d);
+        if (host3d) host3d.setGridVisible(grid3d);
+      };
+      document.getElementById('btn-3d-edges').onclick = () => {
+        edges3d = !edges3d;
+        const b = document.getElementById('btn-3d-edges');
+        b.textContent = edges3d ? 'EDGES: ON' : 'EDGES: OFF';
+        b.classList.toggle('active', edges3d);
+        if (host3d) host3d.setEdgesVisible(edges3d);
+      };
+      document.getElementById('btn-3d-orbit').onclick = () => {
+        orbit3d = !orbit3d;
+        const b = document.getElementById('btn-3d-orbit');
+        b.textContent = orbit3d ? 'ORBIT: ON' : 'ORBIT: OFF';
+        b.classList.toggle('active', orbit3d);
+        if (host3d) host3d.orbit.autoRotate = orbit3d;
+      };
+      document.getElementById('btn-3d-reduced').onclick = () => {
+        reducedMotion = !reducedMotion;
+        document.getElementById('btn-3d-reduced').classList.toggle('active', reducedMotion);
+        document.getElementById('btn-reduced').classList.toggle('active', reducedMotion);
+        if (host3d) host3d.reducedMotion = reducedMotion;
+        if (actor) actor.reducedMotion = reducedMotion;
+      };
+      document.getElementById('btn-grid').onclick = () => {
+        showGrid = !showGrid;
+        const b = document.getElementById('btn-grid');
+        b.textContent = showGrid ? 'GRID: ON' : 'GRID: OFF';
+        b.classList.toggle('active', showGrid);
+      };
+      document.getElementById('btn-boxes').onclick = () => {
+        showBoxes = !showBoxes;
+        const b = document.getElementById('btn-boxes');
+        b.textContent = showBoxes ? 'BOXES: ON' : 'BOXES: OFF';
+        b.classList.toggle('active', showBoxes);
+      };
+      document.getElementById('btn-reduced').onclick = () => {
+        reducedMotion = !reducedMotion;
+        const b = document.getElementById('btn-reduced');
+        b.classList.toggle('active', reducedMotion);
+        if (actor) actor.reducedMotion = reducedMotion;
+      };
+      document.getElementById('btn-dna-reset').onclick = () => {
+        const def = DEFS[activeIdx];
+        if (is3DMode && host3d) host3d.setDna({ ...(def.defaultDna || {}) });
+        else if (actor) actor.setDna({ ...(def.defaultDna || {}) });
+        rebuildDnaControls();
+      };
+      document.getElementById('btn-loop').onclick = () => {
+        loopOneShot = !loopOneShot;
+        if (actor) actor.loopOneShot = loopOneShot;
+        const b = document.getElementById('btn-loop');
+        b.textContent = loopOneShot ? 'LOOP: ON' : 'LOOP: OFF';
+        b.classList.toggle('active', loopOneShot);
+      };
+      document.getElementById('btn-flip').onclick = () => {
+        if (!actor || actor.def.allowFlip === false) return;
+        actor.setFacing(actor.facing > 0 ? -1 : 1);
+        syncFacingBtn();
+      };
+      document.getElementById('btn-step').onclick = () => {
+        paused = true;
+        document.getElementById('btn-pause').textContent = 'PLAY';
+        if (host3d) { host3d.paused = false; host3d.step(1 / 60); host3d.paused = true; }
+        else if (actor) actor.update(1 / 60);
+      };
+      document.getElementById('btn-pause').onclick = () => {
+        paused = !paused;
+        if (host3d) host3d.paused = paused;
+        document.getElementById('btn-pause').textContent = paused ? 'PLAY' : 'PAUSE';
+      };
+
+      let lastFpsDomTs = 0;
+      function tick(now) {
+        if (document.hidden || modalBackdrop.classList.contains('open')) {
+          lastTs = now;
+          requestAnimationFrame(tick);
+          return;
+        }
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+        lastTs = now;
+        fpsSamples.push(1 / dt);
+        if (fpsSamples.length > 24) fpsSamples.shift();
+        if (now - lastFpsDomTs > 420) {
+          lastFpsDomTs = now;
+          const avgFps = Math.round(fpsSamples.reduce((a, b) => a + b, 0) / fpsSamples.length);
+          hudFps.textContent = avgFps + ' FPS';
+        }
+
+        if (is3DMode && host3d) {
+          host3d.step(dt);
+          applyCameraTransform();
+        } else if (actor) {
+          if (!paused) actor.update(dt);
+          if (activeView === 'stage') {
+            actor.render(stageCtx, { scale: stageCanvas.width / actor.logicalW, showGrid, showBoxes });
+          } else if (activeView === 'scale') {
+            scaleCanvases.forEach((sc) => actor.render(sc.ctx, { scale: sc.scale }));
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      window.__TINY_BOX__ = {
+        get actor() { return actor; },
+        get host3d() { return host3d; },
+        get defs() { return DEFS; },
+        selectCharacter,
+        setView,
+        resetCamera,
+        setOrbit3D(theta, phi, radius, target) {
+          if (host3d) {
+            host3d.orbit.setOrbit(theta, phi, radius, target);
+            host3d.step(0.016);
+          }
+        },
+        openInspector(open) {
+          setInspectorOpen(open);
+        },
+      };
+
+      window.addEventListener('pointermove', (e) => {
+        if (is3DMode || !actor || !actor.def.onPointer) return;
+        const rect = stageCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.44;
+        const dist = Math.max(rect.width * 1.2, 260);
+        const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / dist));
+        const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / dist));
+        actor.def.onPointer(actor, 'look', nx, ny);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) lastTime = 0;
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (host3d) {
+          host3d.dispose();
+          host3d = null;
+        }
+      });
+
+      selectCharacter(0);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
