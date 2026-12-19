@@ -7,19 +7,54 @@
 Zero external build tools. Interactive offline workbench with 1-click GIF & 60FPS video export.
 
 <p>
-  <a href="https://skills.sh/Done-0/tiny-box"><img alt="skills.sh" src="https://skills.sh/b/Done-0/tiny-box?style=for-the-badge" height="26"></a>
-  <img alt="Claude Code & Codex" src="https://img.shields.io/badge/AGENTS-CLAUDE%20CODE%20%7C%20CODEX-0a0a0a?style=for-the-badge&labelColor=000000" height="26">
-  <img alt="Zero Dependencies" src="https://img.shields.io/badge/DEPS-ZERO-0a0a0a?style=for-the-badge&labelColor=000000" height="26">
-  <a href="./LICENSE"><img alt="License" src="https://img.shields.io/badge/LICENSE-MIT%20%2B%20COMMERCIAL-0a0a0a?style=for-the-badge&labelColor=000000" height="26"></a>
+  <a href="https://skills.sh/Done-0/tiny-box"><img alt="skills.sh" src="https://img.shields.io/static/v1?label=skills.sh&message=tiny-box&labelColor=24292f&color=475569&style=flat-square"></a>
+  <img alt="Agents: Claude Code and Codex" src="https://img.shields.io/static/v1?label=Agents&message=Claude%20Code%20%C2%B7%20Codex&labelColor=24292f&color=475569&style=flat-square">
+  <img alt="Zero Dependencies" src="https://img.shields.io/static/v1?label=Deps&message=Zero&labelColor=24292f&color=475569&style=flat-square">
+  <a href="./LICENSE"><img alt="License: MIT + Commercial" src="https://img.shields.io/static/v1?label=License&message=MIT%20%2B%20Commercial&labelColor=24292f&color=475569&style=flat-square"></a>
 </p>
+
+<br>
+
+<img src="./media/hero-konbini.gif" alt="Tsukimi Rainy Konbini 3D — Noir Night Ink Render Pipeline" width="840">
+
+<sub><b>Tsukimi Rainy Konbini 3D</b> — <code>Noir Night Ink</code> pipeline · <code>Midnight Rain</code> lighting · planar puddle reflections & procedural rain</sub>
 
 </div>
 
 ---
 
+## Showcase
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./media/showcase-onsen.gif" alt="Hotaru Valley Onsen 3D — Noir Night Ink" width="100%">
+      <br>
+      <sub><b>Hotaru Valley Onsen 3D</b> · <code>Noir Night Ink</code> · Firefly Autumn Night</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./media/showcase-cafe.gif" alt="Midnight Vinyl Cafe 3D — Noir Night Ink" width="100%">
+      <br>
+      <sub><b>Midnight Vinyl Cafe &amp; Loft 3D</b> · <code>Noir Night Ink</code> · Late Night Jazz</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./media/showcase-ink-cat.gif" alt="Ink Cat Companion 2D Rig — Graphic Cel Ink" width="100%">
+      <br>
+      <sub><b>Ink Cat Companion 2D/2.5D</b> · <code>Graphic Cel Ink</code> · Multi-State Rig</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./media/showcase-workbench.png" alt="Tiny Box Interactive Offline Workbench — Sakura Night" width="100%">
+      <br>
+      <sub><b>Offline Studio Workbench</b> · <code>Sakura Night</code> · Live Controls &amp; 1-Click Export</sub>
+    </td>
+  </tr>
+</table>
+
 ## Install
 
-Install only the skill package (`skills/tiny-box`) via [skills.sh](https://skills.sh):
+Install only the skill package (`skills/tiny-box`) via [skills.sh](https://skills.sh) — repository docs and `media/` previews are excluded:
 
 ```bash
 # Project install
@@ -43,7 +78,7 @@ npx skills use Done-0/tiny-box@tiny-box --agent claude-code
 | Module | Scope | Highlights |
 | --- | --- | --- |
 | `rig2d.js` | 2D / 2.5D | Springs, two-bone IK, `PhaseWaveChain`, 8FPS boil outlines, 4 pipelines, alpha GIF89a encoder |
-| `stage3d.js` | 3D Diorama | Bundled Three.js r160, PMREM IBL, planar puddle/water reflections, closed-gable roofs, cutaway rooms |
+| `stage3d.js` | 3D Diorama | Bundled Three.js r160, PMREM IBL, planar puddle/water reflections, 3 render pipelines (`Craft PBR`, `Anime Cel`, `Noir Night Ink`) |
 | `workbench.html` | Studio UI | Flex split-pane inspector, live DNA sliders, 1-click Standalone HTML, GIF, 60FPS MP4/WebM & SpriteSheet |
 | `examples/` | 4 Flagships | Rainy Konbini 3D, Midnight Vinyl Cafe 3D, Hotaru Valley Onsen 3D, Ink Cat Companion 2D |
 
@@ -70,8 +105,9 @@ python3 scripts/forge.py build my-scene.js -o my-scene-tinybox.html
 
 ```text
 tiny-box/
-├── README.md                 # Repository overview (not bundled into skill installs)
+├── README.md                 # Repository overview (excluded from skill installs)
 ├── LICENSE                   # MIT with commercial authorization clause
+├── media/                    # Showcase GIFs & workbench preview (excluded from skill installs)
 └── skills/
     └── tiny-box/             # Self-contained Agent Skill installed by `npx skills add`
         ├── SKILL.md
