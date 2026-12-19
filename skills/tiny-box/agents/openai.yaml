@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tiny Box (2D/2.5D Rigs & 3D Dioramas)"
+  short_description: "Build interactive 2D pets, 2.5D parallax game NPCs, and sculpted 3D exterior/interior miniature dioramas with 1-click GIF and 60FPS video export."
+  default_prompt: "Use $tiny-box to scaffold, sculpt, verify, and build the requested interactive 2D/2.5D character or 3D miniature diorama into Tiny Box Workbench."
