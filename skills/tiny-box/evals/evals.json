@@ -1,0 +1,45 @@
+{
+  "skill_name": "tiny-box",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build an interactive 2.5D game NPC merchant with two-bone IK walking gait, parallax head turn, hanging lantern physics, and build it into the Tiny Box Workbench.",
+      "expected_output": "A verified unified 2D/2.5D module using solveTwoBoneIK, PhaseWaveChain, Spring parallax, zero // comments, bundled into *-studio.html via forge.py build.",
+      "files": [
+        "assets/kernels/rig2d.d.ts",
+        "references/2d-character-recipes.md",
+        "assets/examples/ink-cat.js"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Create a rainy neon Tokyo alley ramen stand 3D miniature diorama with real-time wet-asphalt puddle reflections, visible glowing interior counter shelves, and build it into the Tiny Box Workbench.",
+      "expected_output": "A verified 3D module using createPlanarReflector, addDisplayRack, createStageLightingRig, zero PointLight, bundled into *-studio.html via forge.py build.",
+      "files": [
+        "assets/kernels/stage3d.d.ts",
+        "references/3d-diorama-recipes.md",
+        "assets/examples/tsukimi-rainy-konbini-3d.js"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Design a cozy isometric cutaway 3D interior room diorama of an alchemist's study with recessed arched windows, bookshelves, warm desk lamp, and floating dust motes.",
+      "expected_output": "A verified 3D interior module using createCutawayRoomShell, addDisplayRack, createAtmosphericParticles, bundled into *-studio.html via forge.py build.",
+      "files": [
+        "assets/kernels/stage3d.d.ts",
+        "references/3d-diorama-recipes.md",
+        "assets/examples/midnight-vinyl-cafe-3d.js"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Create a traditional lakeside tea pavilion 3D diorama with watertight curved tiled roofs (closed gable walls), mirror water reflections, and autumn foliage.",
+      "expected_output": "A verified 3D architecture module using closed-gable addSweptRoof, createPlanarReflector, addFoliageTree, bundled into *-studio.html via forge.py build.",
+      "files": [
+        "assets/kernels/stage3d.d.ts",
+        "references/3d-diorama-recipes.md",
+        "assets/examples/hotaru-valley-onsen-3d.js"
+      ]
+    }
+  ]
+}
